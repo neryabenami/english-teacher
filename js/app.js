@@ -277,7 +277,7 @@
   /* =========================================================
      WORDS (topics · common expressions · American slang)
      ========================================================= */
-  const WORD_SECS = [['mine', 'המילים שלי', '⭐', 'pink'], ['topics', 'מילים לפי נושאים', '📚', 'blue'], ['slang', 'סלנג אמריקאי', '😎', 'yellow'], ['phrases', 'ביטויים שימושיים', '💬', 'purple'], ['data', 'עולם הדאטה', '📊', 'green']];
+  const WORD_SECS = [['mine', 'המילים שלי', '⭐', 'pink'], ['data', 'עולם הדאטה', '📊', 'green'], ['topics', 'מילים לפי נושאים', '📚', 'blue'], ['slang', 'סלנג אמריקאי', '😎', 'yellow'], ['phrases', 'ביטויים שימושיים', '💬', 'purple']];
   const fmtDate = (iso) => { if (!iso) return ''; const [y, m, d] = iso.split('-').map(Number); return `${d}.${m}.${y}`; };
   const newBadge = (it) => (ET.isNewToday(it) ? '<span class="badge new">חדש</span>' : '');
   const favEmpty = (what) => `<div class="card empty"><div class="emo">⭐</div><p>עוד אין כאן ${what} במועדפים. לחצו על הכוכבית בכרטיס כדי לשמור.</p></div>`;
@@ -308,7 +308,7 @@
       // same layout as the slang list: today's new words first, then all the others
       const fresh = all.filter(ET.isNewToday);
       const rest = all.filter((i) => !ET.isNewToday(i));
-      if (!all.length) return `<div class="screen">${topbar(c.icon + ' ' + c.he, back)}${fav ? favEmpty('מילים') : '<div class="card empty"><p>כל המילים בנושא הזה כבר מוכרות לך 🎉 מילים חדשות יתווספו מחר.</p></div>'}</div>`;
+      if (!all.length) return `<div class="screen">${topbar(c.icon + ' ' + c.he, back)}${fav ? favEmpty('מילים') : `<div class="card empty"><p>${ET.hasPendingWords(arg) ? 'המילים החדשות בהכנה ויופיעו בקרוב.' : 'כל המילים בנושא הזה כבר מוכרות לך 🎉 מילים חדשות יתווספו מחר.'}</p></div>`}</div>`;
       return `<div class="screen">${topbar(c.icon + ' ' + c.he, back, fav ? '' : countPill(all.length, 'מילה אחת', 'מילים'))}
         <button class="btn block" data-act="go" data-arg="${fav ? 'session/fav/words' : 'session/cat/' + arg}">${ic('play')} התחל כרטיסיות</button>
         ${fresh.length ? `<h3 class="group-h">נוספו היום</h3><div class="list">${fresh.map((it) => itemRow(it, newBadge(it))).join('')}</div>` : ''}
