@@ -58,6 +58,14 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           READING_LEVEL: ${{ vars.READING_LEVEL }}
 
+      # the Data world section: 5 words a day from real data-analyst job ads (collected by github.com/neryabenami/data-jobs-agent)
+      - name: Add today's data-world words
+        if: ${{ !inputs.check_sources }}
+        run: node tools/add-data-words.mjs
+        continue-on-error: true
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+
       # the reading library: new articles fetched every night (03:00 Israel time) by github.com/neryabenami/engoo-daily
       - name: Get the newest reading-library articles
         if: ${{ !inputs.check_sources }}

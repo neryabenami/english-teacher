@@ -71,9 +71,9 @@
   Object.assign(ET, { ITEMS, BY_ID, BY_TERM, LEX });
   ET.item = (id) => BY_ID[id];
   // a word is shown when its topic is one of the Words tab topics (removed topics disappear everywhere) and it is at the profile level
-  const ACTIVE_CATS = new Set(D.CATEGORIES.map((c) => c.id));
+  const ACTIVE_CATS = new Set([...D.CATEGORIES, D.DATA_CAT].map((c) => c.id));
   ET.isTopicWord = (i) => !!i && i.type === 'word' && ACTIVE_CATS.has(i.cat);
-  ET.atLevel = (i) => ACTIVE_CATS.has(i.cat) && (i.lvl === ET.S.profile.cefr || (ET.S.profile.cefr === 'C2' && i.lvl === 'C1'));
+  ET.atLevel = (i) => ACTIVE_CATS.has(i.cat) && (i.cat === D.DATA_CAT.id || i.lvl === ET.S.profile.cefr || (ET.S.profile.cefr === 'C2' && i.lvl === 'C1'));
   ET.wordsOf = (cat) => ITEMS.filter((i) => i.type === 'word' && i.cat === cat && ET.atLevel(i) && ET.Meanings.complete(i));
   ET.exprsOf = (kind, cat) => ITEMS.filter((i) => i.type === 'expr' && (kind === 'texting' ? (i.cat === 'texting' || i.cat === 'abbr') : i.kind === kind) && (!cat || i.cat === cat));
   /* the two phrase areas of the Words tab */

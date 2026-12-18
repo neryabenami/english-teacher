@@ -67,7 +67,7 @@
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const bandHe = (cefr) => (ET.CEFR_INFO[cefr] || ET.CEFR_INFO.A2).he;
   const lvlBadge = (l) => `<span class="badge lvl">${l} · ${bandHe(l)}</span>`;
-  const catOf = (id) => D.CATEGORIES.find((c) => c.id === id);
+  const catOf = (id) => [...D.CATEGORIES, D.DATA_CAT].find((c) => c.id === id);
   const FORMAL = { 1: 'לא רשמי', 2: 'יומיומי', 3: 'רשמי' };
   const FREQ = { 1: 'פחות נפוץ', 2: 'נפוץ', 3: 'נפוץ מאוד' };
   /* isolates English runs inside Hebrew text so they display in the right order */
@@ -252,7 +252,7 @@
     const h = new Date().getHours();
     const greet = h >= 5 && h < 12 ? 'בוקר טוב' : h >= 12 && h < 17 ? 'צהריים טובים' : 'ערב טוב';
     // today's learning = the new words added today in all topics (at the user's level)
-    const fresh = D.CATEGORIES.reduce((n, c) => n + ET.wordsOf(c.id).filter((w) => ET.isNewToday(w) && !ET.isKnown(w.id)).length, 0);
+    const fresh = [...D.CATEGORIES, D.DATA_CAT].reduce((n, c) => n + ET.wordsOf(c.id).filter((w) => ET.isNewToday(w) && !ET.isKnown(w.id)).length, 0);
     const art = d.article && A.meta(d.article);
     return `<div class="screen home">
       <div class="hello"><div><p class="muted small">${greet} 👋</p><h1>מוכנים ללמוד היום?</h1></div>
@@ -277,7 +277,7 @@
   /* =========================================================
      WORDS (topics · common expressions · American slang)
      ========================================================= */
-  const WORD_SECS = [['mine', 'המילים שלי', '⭐', 'pink'], ['topics', 'מילים לפי נושאים', '📚', 'blue'], ['slang', 'סלנג אמריקאי', '😎', 'yellow'], ['phrases', 'ביטויים שימושיים', '💬', 'purple']];
+  const WORD_SECS = [['mine', 'המילים שלי', '⭐', 'pink'], ['topics', 'מילים לפי נושאים', '📚', 'blue'], ['slang', 'סלנג אמריקאי', '😎', 'yellow'], ['phrases', 'ביטויים שימושיים', '💬', 'purple'], ['data', 'עולם הדאטה', '📊', 'green']];
   const fmtDate = (iso) => { if (!iso) return ''; const [y, m, d] = iso.split('-').map(Number); return `${d}.${m}.${y}`; };
   const newBadge = (it) => (ET.isNewToday(it) ? '<span class="badge new">חדש</span>' : '');
   const favEmpty = (what) => `<div class="card empty"><div class="emo">⭐</div><p>עוד אין כאן ${what} במועדפים. לחצו על הכוכבית בכרטיס כדי לשמור.</p></div>`;
@@ -297,7 +297,9 @@
       return `<div class="screen">${topbar('מילים לפי נושאים', 'words')}
         <div class="list">${D.CATEGORIES.map((c) => `<button class="li" data-act="go" data-arg="words/topic/${c.id}"><span class="ico">${c.icon}</span><span class="main"><span class="t">${c.he}</span></span>${ic('chev', 'chev')}</button>`).join('')}</div></div>`;
     }
+    if (sec === 'data') { sec = 'topic'; arg = 'data'; } // the Data world: the same screen as a topic, with its own place in the hub
     if (sec === 'topic') {
+      const back = arg === 'data' ? 'words' : 'words/topics';
       const fav = arg === 'favorites';
       const c = fav ? { icon: '⭐', he: 'מועדפים' } : catOf(arg);
       if (!c) return SCREENS.words('topics');
@@ -306,8 +308,8 @@
       // same layout as the slang list: today's new words first, then all the others
       const fresh = all.filter(ET.isNewToday);
       const rest = all.filter((i) => !ET.isNewToday(i));
-      if (!all.length) return `<div class="screen">${topbar(c.icon + ' ' + c.he, 'words/topics')}${fav ? favEmpty('מילים') : '<div class="card empty"><p>כל המילים בנושא הזה כבר מוכרות לך 🎉 מילים חדשות יתווספו מחר.</p></div>'}</div>`;
-      return `<div class="screen">${topbar(c.icon + ' ' + c.he, 'words/topics', fav ? '' : countPill(all.length, 'מילה אחת', 'מילים'))}
+      if (!all.length) return `<div class="screen">${topbar(c.icon + ' ' + c.he, back)}${fav ? favEmpty('מילים') : '<div class="card empty"><p>כל המילים בנושא הזה כבר מוכרות לך 🎉 מילים חדשות יתווספו מחר.</p></div>'}</div>`;
+      return `<div class="screen">${topbar(c.icon + ' ' + c.he, back, fav ? '' : countPill(all.length, 'מילה אחת', 'מילים'))}
         <button class="btn block" data-act="go" data-arg="${fav ? 'session/fav/words' : 'session/cat/' + arg}">${ic('play')} התחל כרטיסיות</button>
         ${fresh.length ? `<h3 class="group-h">נוספו היום</h3><div class="list">${fresh.map((it) => itemRow(it, newBadge(it))).join('')}</div>` : ''}
         ${rest.length ? `<div class="list">${rest.slice(0, shown).map((it) => itemRow(it)).join('')}</div>` : ''}
@@ -414,7 +416,7 @@
         <button class="g-good" data-act="grade" data-arg="5">הכרתי ✓<small>${ET.preview(it.id, 5)}</small></button>
       </div>`}</div>`;
   };
-  const sessionExitPath = () => { const s = RT.session; if (!s) return 'home'; return s.kind === 'cat' ? 'words/topic/' + s.arg : s.kind === 'fav' ? (s.arg === 'words' ? 'words/topic/favorites' : 'words/' + s.arg + '/favorites') : s.kind === 'sec' ? 'words/' + s.arg : s.kind === 'list' ? 'mywords' : 'home'; };
+  const sessionExitPath = () => { const s = RT.session; if (!s) return 'home'; return s.kind === 'cat' ? (s.arg === 'data' ? 'words/data' : 'words/topic/' + s.arg) : s.kind === 'fav' ? (s.arg === 'words' ? 'words/topic/favorites' : 'words/' + s.arg + '/favorites') : s.kind === 'sec' ? 'words/' + s.arg : s.kind === 'list' ? 'mywords' : 'home'; };
   /* ---------- my words ---------- */
   const MY_TABS = [['all', 'הכול'], ['new', 'חדשות'], ['hard', 'קשות'], ['known', 'אני יודע'], ['saved', 'שמורות'], ['due', 'לחזרה']];
   SCREENS.mywords = () => {

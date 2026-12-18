@@ -14,6 +14,8 @@
     { id: 'feelings', he: 'רגשות ודעות', icon: '😊' },
     { id: 'conversation', he: 'שיחה ותקשורת', icon: '💬' }
   ];
+  /* the "Data world" section of the Words tab: words from real data-analyst job ads (tools/add-data-words.mjs), every level */
+  const DATA_CAT = { id: 'data', he: 'עולם הדאטה', icon: '📊' };
   /* older word groups and topics, and the category they belong to now */
   const CAT_ALIAS = { home: 'daily', studies: 'daily', entertainment: 'daily', transport: 'travel', social: 'tech', business: 'work', airport: 'travel', hotel: 'travel',
     restaurant: 'food', family: 'people', relationships: 'people', sports: 'health', finance: 'money', shopping: 'money' };
@@ -392,5 +394,5 @@ expr|expr|I'm good, thanks|לא תודה, אני מסודר|אני טוב, תו�
   ];
   const READ_SUBS = [];
 
-  window.APP_DATA = { CATEGORIES, CAT_ALIAS, WORDS, EXPRESSIONS, PLACEMENT, SCENARIOS, FREE_QUESTIONS, GOALS, INTERESTS, READ_CATS, READ_SUBS };
+  window.APP_DATA = { CATEGORIES, DATA_CAT, CAT_ALIAS, WORDS, EXPRESSIONS, PLACEMENT, SCENARIOS, FREE_QUESTIONS, GOALS, INTERESTS, READ_CATS, READ_SUBS };
 })();
