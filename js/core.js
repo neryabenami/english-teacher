@@ -384,7 +384,10 @@
         this.updated = j.updated;
         for (const [t, he, lvl, cat, ex, exHe, added, src] of j.words) {
           const id = 'w:' + t;
-          if (BY_ID[id]) continue;
+          if (BY_ID[id]) { // a built-in word that was moved to the Data world: shown there, the learning progress stays
+            if (cat === D.DATA_CAT.id && BY_ID[id].cat !== cat) Object.assign(BY_ID[id], { cat, he, lvl, ex, exHe, added, src });
+            continue;
+          }
           add({ id, type: 'word', cat: (D.CAT_ALIAS || {})[cat] || cat, t, he, lvl, ex, exHe, added, src, pos: '', emoji: '', ipa: '' });
         }
         // daily expressions & slang from Wiktionary: [kind, term, hebrew, english definition, example, example hebrew, level, added]
